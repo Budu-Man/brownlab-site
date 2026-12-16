@@ -33,7 +33,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #35d6ed88;border-color
 <fieldset><legend>Student details</legend>
 <label>Full name<input name="student" required></label>
 <label>Date of birth<input name="dob" type="date" required></label>
-<label>Age<input name="age" type="number" min="5" max="18" required></label>
+<label>Age<input name="age" type="number" min="1" max="35" required></label>
 <label>Gender<select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option></select></label>
 <label>School and class<input name="school"></label>
 <label>Robotics experience<select name="experience"><option>None</option><option>Some</option><option>Confident</option></select></label>
@@ -64,11 +64,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid #35d6ed88;border-color
 </fieldset>
 
 <fieldset class="opt"><legend>Fees and terms</legend>
-<p class="full" style="margin:0">Registration is GH₵50, paid once. An extra 2-hour lesson is GH₵150–200. Transport depends on distance. Special materials are charged only with your approval. A responsible adult must be at home during every lesson.</p>
+<p class="full" style="margin:0">Registration is GH₵50, paid once. An extra 2-hour lesson is GH₵150–200. A transport fare is added to the fees, and it depends on the venue or area where the child is. Special materials are charged only with your approval. Each student needs a laptop for lessons. A responsible adult must be at home during every lesson.</p>
 <div class="full">
 <label><input type="checkbox" name="consent_activities" required> I am the parent or legal guardian and agree to my child taking part in supervised practical activities.</label>
 <label><input type="checkbox" name="consent_contact" required> BrownLab may use these details to contact me and arrange lessons.</label>
-<label><input type="checkbox" name="consent_terms" required> I have read the fees and terms above, and an adult will be at home during lessons.</label>
+<label><input type="checkbox" name="consent_terms" required> I have read the fees and terms above, my child will have a laptop for lessons, and an adult will be at home during lessons.</label>
 <p style="margin:10px 0 0;font-weight:600">May photos or videos of your child be used to promote BrownLab?</p>
 <label><input type="radio" name="photo" value="Yes" required> Yes</label>
 <label><input type="radio" name="photo" value="No"> No</label></div>
@@ -92,7 +92,7 @@ f.onsubmit=e=>{
  e.preventDefault();
  const d=new FormData(f);
  const body=L.map(([k,n])=>`${k}: ${(d.get(n)||"-").toString().trim()}`).join("\n");
- const msg="*BROWNLAB REGISTRATION REQUEST*\n\n"+body+"\n\nI agree to the activities, contact and terms.";
+ const msg="*BROWNLAB REGISTRATION REQUEST*\n\n"+body+"\n\nI agree to the activities, contact and terms. My child will have a laptop for lessons.";
  s.className="ok";s.textContent="Opening WhatsApp. Tap Send there to deliver your request to BrownLab. It is not confirmed until we accept it.";
  location.href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 };
