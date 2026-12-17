@@ -27,8 +27,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid #35d6ed88;border-color
 <body>
 <header><h1>BROWNLAB</h1><p>Student Registration Form · Robotics & STEM Education · 0544064513</p><p><a href="index.html" style="color:#35d6ed">← Back to the BrownLab website</a></p></header>
 <main>
-<form name="registration">
-<p>Pressing the button opens WhatsApp with your answers ready to send to BrownLab. This is a request. Your place is confirmed only after BrownLab reviews and accepts it.</p>
+<section id="gate">
+<form id="gform" autocomplete="off">
+<h2 style="margin-top:0">Step 1: Pay the GH₵50 registration fee</h2>
+<p>Message BrownLab on WhatsApp and we send you the payment details. After we confirm your payment, we send you your personal registration code.</p>
+<p><a class="btn" style="display:inline-block;text-decoration:none" href="https://wa.me/233544064513?text=Hello%20BrownLab%2C%20I%20want%20to%20register.%20Please%20send%20me%20the%20payment%20details%20for%20the%20GH%E2%82%B550%20registration%20fee." target="_blank" rel="noopener noreferrer">Message BrownLab on WhatsApp</a></p>
+<h2>Step 2: Enter your registration code</h2>
+<label>Registration code<input id="code" placeholder="BL-XXXX-XXXX" required autocapitalize="characters"></label>
+<p><small>Your code works once and opens the form only in this browser. After you send your registration, the form closes. Please do not share your code.</small></p>
+<p><button class="btn" type="submit">Open the registration form</button></p>
+<p id="gstatus" role="status" aria-live="polite" style="font-weight:700"></p>
+</form>
+</section>
+<form id="reg" name="registration" hidden>
+<p>Your answers go straight to BrownLab. This is a request. Your place is confirmed only after BrownLab reviews and accepts it. This form closes once you send it.</p>
 
 <fieldset><legend>Student details</legend>
 <label>Full name<input name="student" required></label>
@@ -76,26 +88,28 @@ input:focus,select:focus,textarea:focus{outline:3px solid #35d6ed88;border-color
 <label>Date<input name="signed_date" type="date" required></label>
 </fieldset>
 
-<p style="margin-top:22px"><button class="btn" type="submit">Send registration via WhatsApp</button></p>
+<p style="margin-top:22px"><button class="btn" type="submit">Send registration</button></p>
 <p id="status" role="status" aria-live="polite"></p>
 </form>
+<div id="done" hidden style="background:#fff;padding:22px;border-radius:8px;box-shadow:0 4px 18px #081a3326">
+<h2 style="margin-top:0">Registration received</h2>
+<p>Thank you. Your details have been sent to BrownLab and this form is now closed. Your place is confirmed only after BrownLab reviews and accepts your request.</p>
+<p>Your code: <b id="dcode"></b></p>
+<p><a class="btn" id="dwa" style="display:inline-block;text-decoration:none" href="#" target="_blank" rel="noopener noreferrer">Tell BrownLab on WhatsApp</a></p>
+</div>
 </main>
 <script>
-const f=document.querySelector("form"),s=document.getElementById("status");
+const f=document.getElementById("reg"),gate=document.getElementById("gate"),done=document.getElementById("done"),gs=document.getElementById("gstatus"),s=document.getElementById("status");
+const WA="233544064513";
+const api=o=>fetch("/api/app",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(o)}).then(r=>r.json()).catch(()=>({error:"Network problem. Please try again."}));
+function show(v){gate.hidden=v!=="gate";f.hidden=v!=="form";done.hidden=v!=="done"}
+function finish(code,name){document.getElementById("dcode").textContent=code||"";const m="Hello BrownLab, I have completed my registration."+(code?" Code: "+code+".":"")+(name?" Student: "+name+".":"");document.getElementById("dwa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(m);show("done")}
 f.elements.signed_date.value=new Date().toISOString().slice(0,10);
-const WA="233544064513"; // BrownLab WhatsApp number (digits with country code)
-const L=[["Student","student"],["Date of birth","dob"],["Age","age"],["Gender","gender"],["School/class","school"],["Robotics experience","experience"],
-["Parent/guardian","parent"],["Relationship","relationship"],["Phone","phone"],["Email","email"],["Location","location"],
-["Emergency contact","emergency_name"],["Emergency phone","emergency_phone"],["Health/learning needs","health"],
-["Package","package"],["Preferred days","days"],["Preferred time","time"],["Photo consent","photo"],["Signed","signature"],["Date","signed_date"]];
-f.onsubmit=e=>{
- e.preventDefault();
- const d=new FormData(f);
- const body=L.map(([k,n])=>`${k}: ${(d.get(n)||"-").toString().trim()}`).join("\n");
- const msg="*BROWNLAB REGISTRATION REQUEST*\n\n"+body+"\n\nI agree to the activities, contact and terms. My child will have a laptop for lessons.";
- s.className="ok";s.textContent="Opening WhatsApp. Tap Send there to deliver your request to BrownLab. It is not confirmed until we accept it.";
- location.href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-};
+api({a:"session"}).then(r=>{if(r.ok)show("form");else if(r.done)finish(r.code,"");else show("gate")});
+document.getElementById("gform").onsubmit=e=>{e.preventDefault();gs.className="";gs.textContent="Checking...";api({a:"verify",code:document.getElementById("code").value}).then(r=>{if(r.ok){gs.textContent="";show("form");window.scrollTo(0,0)}else{gs.className="bad";gs.textContent=r.error||"That code is not valid."}})};
+f.onsubmit=e=>{e.preventDefault();const data={};new FormData(f).forEach((v,k)=>{data[k]=v.toString().trim()});["consent_activities","consent_contact","consent_terms"].forEach(k=>{data[k]=f.elements[k].checked});
+const b=f.querySelector("button[type=submit]");b.disabled=true;s.className="";s.textContent="Sending...";
+api({a:"submit",data}).then(r=>{b.disabled=false;if(r.ok){const n=data.student;f.reset();s.textContent="";finish(r.code,n)}else{s.className="bad";s.textContent=r.error||"Could not send. Please try again."}})};
 </script>
 </body>
 </html>
